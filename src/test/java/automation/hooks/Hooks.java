@@ -1,0 +1,54 @@
+package automation.hooks;
+
+import io.cucumber.java.After;
+import io.cucumber.java.Before;
+import net.serenitybdd.annotations.Managed;
+import net.serenitybdd.screenplay.abilities.BrowseTheWeb;
+import net.serenitybdd.screenplay.actors.OnStage;
+import net.serenitybdd.screenplay.actors.OnlineCast;
+import org.openqa.selenium.WebDriver;
+
+public class Hooks {
+
+    @Managed(driver = "chrome")   // Serenity crea el ChromeDriver usando serenity.conf
+    WebDriver driver;
+
+    @Before
+    public void setTheStage() {
+        System.out.println("Inicializando el escenario de Screenplay...");
+        OnStage.setTheStage(new OnlineCast());
+
+        OnStage.theActorCalled("usuario").can(BrowseTheWeb.with(driver));
+        System.out.println("Driver configurado para el actor con Serenity.");
+        /*try {
+            // Crear instancia de Selenium WebDriver (Chrome en este caso)
+            driver = new ChromeDriver();
+
+            // Registrar el driver como habilidad para el actor principal
+            OnStage.theActorCalled("usuario").can(BrowseTheWeb.with(driver));
+
+            System.out.println("Driver configurado para el actor.");
+        } catch (Exception e) {
+            System.err.println("Error al configurar WebDriver: " + e.getMessage());
+        }*/
+    }
+
+    @After
+    public void tearDown() {
+        try {
+            // Obtener el driver del actor en el escenario
+            WebDriver driver = OnStage.theActorInTheSpotlight().abilityTo(BrowseTheWeb.class).getDriver();
+
+            // Limpiar cookies (equivalente a limpiar caché de sesión web)
+            driver.manage().deleteAllCookies();
+            System.out.println("Cookies eliminadas.");
+
+            // Cerrar navegador
+            driver.quit();
+            System.out.println("Navegador cerrado y recursos liberados.");
+        } catch (Exception e) {
+            System.err.println("Error al cerrar navegador: " + e.getMessage());
+        }
+    }
+
+}
